@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReadMe2Portfolio - Transform Your GitHub Into a Stunning Portfolio</title>
+    <meta name="description" content="Instantly convert your GitHub profile README into a beautiful, downloadable portfolio website. No backend required.">
+    <meta name="keywords" content="github, portfolio, readme, generator, developer, open source">
+    <meta property="og:title" content="ReadMe2Portfolio - GitHub README to Portfolio Generator">
+    <meta property="og:description" content="Transform your GitHub profile into a stunning portfolio website in seconds.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #8b5cf6;
+            --primary-light: #a78bfa;
+            --primary-dark: #7c3aed;
+            --secondary: #06b6d4;
+            --accent: #f472b6;
+            --bg-dark: #030014;
+            --bg-card: rgba(15, 10, 40, 0.7);
+            --text: #ffffff;
+            --text-muted: #a1a1aa;
+            --border: rgba(139, 92, 246, 0.2);
+            --glow: rgba(139, 92, 246, 0.5);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(6, 182, 212, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 40% 60%, rgba(244, 114, 182, 0.1) 0%, transparent 40%);
+            animation: bgMove 20s ease-in-out infinite;
+        }
+
+        @keyframes bgMove {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(2%, 2%) rotate(1deg); }
+            50% { transform: translate(-1%, 3%) rotate(-1deg); }
+            75% { transform: translate(3%, -2%) rotate(2deg); }
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 15s infinite;
+        }
+
+        .particle:nth-child(2) { left: 10%; animation-delay: -2s; animation-duration: 12s; }
+        .particle:nth-child(3) { left: 20%; animation-delay: -4s; animation-duration: 18s; }
+        .particle:nth-child(4) { left: 30%; animation-delay: -6s; animation-duration: 14s; }
+        .particle:nth-child(5) { left: 40%; animation-delay: -8s; animation-duration: 16s; }
+        .particle:nth-child(6) { left: 50%; animation-delay: -10s; animation-duration: 20s; }
+        .particle:nth-child(7) { left: 60%; animation-delay: -12s; animation-duration: 13s; }
+        .particle:nth-child(8) { left: 70%; animation-delay: -14s; animation-duration: 17s; }
+        .particle:nth-child(9) { left: 80%; animation-delay: -16s; animation-duration: 15s; }
+        .particle:nth-child(10) { left: 90%; animation-delay: -18s; animation-duration: 19s; }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.5;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Grid lines */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(139, 92, 246, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(139, 92, 246, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+        }
+
+        /* Header */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            -webkit-text-fill-color: white;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+        }
+
+        .github-star {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .github-star:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px -10px var(--glow);
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 4rem 0 6rem;
+            position: relative;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 0.875rem;
+            color: var(--primary-light);
+            margin-bottom: 2rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(139, 92, 246, 0); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .hero h1 .gradient {
+            background: linear-gradient(135deg, #fff 0%, var(--primary-light) 50%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero h1 .highlight {
+            position: relative;
+            display: inline-block;
+        }
+
+        .hero h1 .highlight::after {
+            content: '';
+            position: absolute;
+            bottom: 0.1em;
+            left: 0;
+            width: 100%;
+            height: 0.3em;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            opacity: 0.3;
+            border-radius: 4px;
+            z-index: -1;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            line-height: 1.8;
+        }
+
+        /* Input section */
+        .input-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .input-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .input-field {
+            flex: 1;
+            position: relative;
+        }
+
+        .input-field input {
+            width: 100%;
+            padding: 1.25rem 1.5rem 1.25rem 3.5rem;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--text);
+            font-size: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.3s;
+        }
+
+        .input-field input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1), 0 0 40px -10px var(--glow);
+        }
+
+        .input-field input::placeholder {
+            color: var(--text-muted);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .input-field .icon {
+            position: absolute;
+            left: 1.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .btn {
+            padding: 1.25rem 2rem;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            min-width: 200px;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px -10px var(--glow);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px -10px rgba(16, 185, 129, 0.5);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .status {
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .status.error {
+            display: flex;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .status.success {
+            display: flex;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #86efac;
+        }
+
+        .status.loading {
+            display: flex;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            color: var(--primary-light);
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Preview section */
+        .preview-section {
+            display: none;
+            margin-top: 4rem;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .preview-section.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .preview-header h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .preview-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .theme-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .theme-selector label {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            padding-left: 0.5rem;
+        }
+
+        .theme-selector select {
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 8px;
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--text);
+            font-size: 0.875rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .theme-selector select:focus {
+            outline: none;
+        }
+
+        .preview-frame {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 4px;
+            border-radius: 20px;
+            box-shadow: 0 25px 80px -20px rgba(139, 92, 246, 0.4);
+        }
+
+        .preview-frame-inner {
+            background: #1a1a2e;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .browser-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 1.25rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .browser-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .browser-dots span {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .browser-dots span:nth-child(1) { background: #ff5f56; }
+        .browser-dots span:nth-child(2) { background: #ffbd2e; }
+        .browser-dots span:nth-child(3) { background: #27ca40; }
+
+        .browser-url {
+            flex: 1;
+            margin-left: 1rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .preview-frame iframe {
+            width: 100%;
+            height: 600px;
+            border: none;
+            display: block;
+        }
+
+        /* Features */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 6rem;
+        }
+
+        .feature {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .feature:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px -20px var(--glow);
+        }
+
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(6, 182, 212, 0.2));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .feature h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .feature p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        /* How it works */
+        .how-it-works {
+            margin-top: 6rem;
+            text-align: center;
+        }
+
+        .how-it-works h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .how-it-works > p {
+            color: var(--text-muted);
+            margin-bottom: 3rem;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            position: relative;
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+        }
+
+        .step-number {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin: 0 auto 1.5rem;
+            position: relative;
+        }
+
+        .step-number::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        .step h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .step p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 4rem 0 2rem;
+            margin-top: 4rem;
+            border-top: 1px solid var(--border);
+        }
+
+        footer p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            nav {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .hero {
+                padding: 2rem 0 4rem;
+            }
+
+            .input-wrapper {
+                flex-direction: column;
+            }
+
+            .btn-primary {
+                width: 100%;
+            }
+
+            .preview-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .theme-selector {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .btn-success {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="grid-bg"></div>
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <div class="container">
+        <nav>
+            <div class="logo">
+                <div class="logo-icon">R2P</div>
+                ReadMe2Portfolio
+            </div>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How it Works</a>
+                <a href="https://github.com/AlexanderGese/readme-to-portfolio" target="_blank" class="github-star">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+                    </svg>
+                    Star on GitHub
+                </a>
+            </div>
+        </nav>
+
+        <section class="hero">
+            <div class="badge">
+                <span>✨</span>
+                100% Free & Open Source
+            </div>
+            <h1>
+                <span class="gradient">Transform Your GitHub</span><br>
+                Into a <span class="highlight">Stunning Portfolio</span>
+            </h1>
+            <p>
+                Instantly convert your GitHub profile README into a beautiful,
+                downloadable portfolio website. No sign-up, no backend, no hassle.
+            </p>
+
+            <div class="input-card">
+                <div class="input-wrapper">
+                    <div class="input-field">
+                        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+                        </svg>
+                        <input
+                            type="text"
+                            id="githubInput"
+                            placeholder="Enter username or github.com/username"
+                            autocomplete="off"
+                            spellcheck="false"
+                        >
+                    </div>
+                    <button class="btn btn-primary" id="generateBtn" onclick="generatePortfolio()">
+                        <span id="btnText">Generate</span>
+                        <svg id="btnArrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                        <span id="btnSpinner" class="spinner" style="display: none;"></span>
+                    </button>
+                </div>
+                <div id="status" class="status"></div>
+            </div>
+        </section>
+
+        <section id="previewSection" class="preview-section">
+            <div class="preview-header">
+                <h2>Your Portfolio</h2>
+                <div class="preview-actions">
+                    <div class="theme-selector">
+                        <label>Theme</label>
+                        <select id="themeSelect" onchange="updateTheme()">
+                            <option value="cosmic">Cosmic Dark</option>
+                            <option value="light">Clean Light</option>
+                            <option value="aurora">Aurora</option>
+                            <option value="minimal">Minimal</option>
+                            <option value="cyberpunk">Cyberpunk</option>
+                            <option value="forest">Forest</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-success" onclick="downloadPortfolio()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                        </svg>
+                        Download HTML
+                    </button>
+                </div>
+            </div>
+            <div class="preview-frame">
+                <div class="preview-frame-inner">
+                    <div class="browser-bar">
+                        <div class="browser-dots">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <div class="browser-url" id="browserUrl">your-portfolio.html</div>
+                    </div>
+                    <iframe id="previewFrame" title="Portfolio Preview"></iframe>
+                </div>
+            </div>
+        </section>
+
+        <section class="features" id="features">
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <h3>Instant Generation</h3>
+                <p>Your portfolio is generated in milliseconds, entirely in your browser. No server roundtrips, no waiting.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🎨</div>
+                <h3>6 Premium Themes</h3>
+                <p>Choose from carefully crafted themes - from dark mode aesthetics to clean minimalism.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">📱</div>
+                <h3>Fully Responsive</h3>
+                <p>Every portfolio looks stunning on desktop, tablet, and mobile devices out of the box.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🔒</div>
+                <h3>Privacy First</h3>
+                <p>No data stored, no tracking, no accounts. Your data never leaves your browser.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🚀</div>
+                <h3>Deploy Anywhere</h3>
+                <p>Download and host on GitHub Pages, Vercel, Netlify, or any static hosting service.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">💎</div>
+                <h3>Zero Dependencies</h3>
+                <p>Generated portfolios are single HTML files with no external dependencies.</p>
+            </div>
+        </section>
+
+        <section class="how-it-works" id="how-it-works">
+            <h2>How It Works</h2>
+            <p>Three simple steps to your professional portfolio</p>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Enter Username</h3>
+                    <p>Paste your GitHub username or profile URL into the input field above.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Pick a Theme</h3>
+                    <p>Preview your portfolio and choose from 6 beautiful themes that match your style.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Download & Deploy</h3>
+                    <p>Download your portfolio as a single HTML file and deploy it anywhere you want.</p>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-links">
+                <a href="https://github.com/AlexanderGese/readme-to-portfolio" target="_blank">GitHub</a>
+                <a href="https://github.com/AlexanderGese/readme-to-portfolio/issues" target="_blank">Report Issue</a>
+                <a href="https://github.com/AlexanderGese" target="_blank">Author</a>
+            </div>
+            <p>Built with ❤️ by <a href="https://github.com/AlexanderGese" target="_blank">Alexander Gese</a></p>
+        </footer>
+    </div>
+
+    <script>
+        let currentReadme = '';
+        let currentUsername = '';
+        let currentUserData = null;
+
+        function extractUsername(input) {
+            input = input.trim();
+            const urlMatch = input.match(/github\.com\/([a-zA-Z0-9-]+)/);
+            if (urlMatch) return urlMatch[1];
+            return input.replace(/^@/, '');
+        }
+
+        function setStatus(message, type) {
+            const status = document.getElementById('status');
+            status.innerHTML = type === 'loading'
+                ? `<span class="spinner"></span>${message}`
+                : message;
+            status.className = 'status ' + type;
+        }
+
+        function setLoading(loading) {
+            const btn = document.getElementById('generateBtn');
+            const btnText = document.getElementById('btnText');
+            const btnSpinner = document.getElementById('btnSpinner');
+            const btnArrow = document.getElementById('btnArrow');
+
+            btn.disabled = loading;
+            btnText.textContent = loading ? 'Generating...' : 'Generate';
+            btnSpinner.style.display = loading ? 'inline-block' : 'none';
+            btnArrow.style.display = loading ? 'none' : 'inline-block';
+        }
+
+        async function fetchGitHubData(username) {
+            const userResponse = await fetch(`https://api.github.com/users/${username}`);
+            if (!userResponse.ok) throw new Error('User not found');
+            const userData = await userResponse.json();
+
+            const readmeUrls = [
+                `https://raw.githubusercontent.com/${username}/${username}/main/README.md`,
+                `https://raw.githubusercontent.com/${username}/${username}/master/README.md`,
+                `https://raw.githubusercontent.com/${username}/${username.toLowerCase()}/main/README.md`,
+                `https://raw.githubusercontent.com/${username}/${username.toLowerCase()}/master/README.md`
+            ];
+
+            let readme = null;
+            for (const url of readmeUrls) {
+                try {
+                    const response = await fetch(url);
+                    if (response.ok) {
+                        readme = await response.text();
+                        break;
+                    }
+                } catch (e) { continue; }
+            }
+
+            if (!readme) readme = generateBasicReadme(userData);
+            return { userData, readme };
+        }
+
+        function generateBasicReadme(userData) {
+            let readme = `# ${userData.name || userData.login}\n\n`;
+            if (userData.bio) readme += `${userData.bio}\n\n`;
+            readme += `## About Me\n\n`;
+            if (userData.company) readme += `- 🏢 Working at ${userData.company}\n`;
+            if (userData.location) readme += `- 📍 Based in ${userData.location}\n`;
+            if (userData.blog) readme += `- 🔗 [Website](${userData.blog.startsWith('http') ? userData.blog : 'https://' + userData.blog})\n`;
+            if (userData.twitter_username) readme += `- 🐦 [@${userData.twitter_username}](https://twitter.com/${userData.twitter_username})\n`;
+            readme += `\n## GitHub Stats\n\n`;
+            readme += `- 👥 ${userData.followers} followers · ${userData.following} following\n`;
+            readme += `- 📦 ${userData.public_repos} public repositories\n`;
+            return readme;
+        }
+
+        const themes = {
+            cosmic: {
+                name: 'Cosmic Dark',
+                bg: 'linear-gradient(135deg, #0c0a1d 0%, #1a103d 50%, #0f172a 100%)',
+                bgSolid: '#0c0a1d',
+                card: 'rgba(20, 15, 50, 0.8)',
+                text: '#ffffff',
+                textMuted: '#a1a1aa',
+                primary: '#8b5cf6',
+                primaryLight: '#a78bfa',
+                border: 'rgba(139, 92, 246, 0.2)',
+                link: '#c4b5fd',
+                accent: '#06b6d4'
+            },
+            light: {
+                name: 'Clean Light',
+                bg: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
+                bgSolid: '#ffffff',
+                card: '#ffffff',
+                text: '#0f172a',
+                textMuted: '#64748b',
+                primary: '#6366f1',
+                primaryLight: '#818cf8',
+                border: '#e2e8f0',
+                link: '#4f46e5',
+                accent: '#06b6d4'
+            },
+            aurora: {
+                name: 'Aurora',
+                bg: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 25%, #312e81 50%, #1e1b4b 75%, #0f172a 100%)',
+                bgSolid: '#0f172a',
+                card: 'rgba(30, 27, 75, 0.6)',
+                text: '#ffffff',
+                textMuted: '#c7d2fe',
+                primary: '#818cf8',
+                primaryLight: '#a5b4fc',
+                border: 'rgba(129, 140, 248, 0.2)',
+                link: '#c7d2fe',
+                accent: '#34d399'
+            },
+            minimal: {
+                name: 'Minimal',
+                bg: '#fafafa',
+                bgSolid: '#fafafa',
+                card: '#ffffff',
+                text: '#18181b',
+                textMuted: '#71717a',
+                primary: '#18181b',
+                primaryLight: '#3f3f46',
+                border: '#e4e4e7',
+                link: '#18181b',
+                accent: '#18181b'
+            },
+            cyberpunk: {
+                name: 'Cyberpunk',
+                bg: 'linear-gradient(135deg, #0a0a0a 0%, #1a0a1a 50%, #0a1a1a 100%)',
+                bgSolid: '#0a0a0a',
+                card: 'rgba(20, 10, 20, 0.9)',
+                text: '#ffffff',
+                textMuted: '#ff79c6',
+                primary: '#ff00ff',
+                primaryLight: '#ff79c6',
+                border: 'rgba(255, 0, 255, 0.3)',
+                link: '#00ffff',
+                accent: '#00ffff'
+            },
+            forest: {
+                name: 'Forest',
+                bg: 'linear-gradient(135deg, #0f1f0f 0%, #1a2f1a 50%, #0f2f2f 100%)',
+                bgSolid: '#0f1f0f',
+                card: 'rgba(15, 35, 15, 0.8)',
+                text: '#ffffff',
+                textMuted: '#86efac',
+                primary: '#22c55e',
+                primaryLight: '#4ade80',
+                border: 'rgba(34, 197, 94, 0.2)',
+                link: '#86efac',
+                accent: '#fbbf24'
+            }
+        };
+
+        function generatePortfolioHTML(readme, userData, theme) {
+            const t = themes[theme];
+            const htmlContent = marked.parse(readme);
+
+            return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${userData.name || userData.login} - Portfolio</title>
+    <meta name="description" content="${userData.bio || 'Portfolio of ' + (userData.name || userData.login)}">
+    <link rel="icon" href="${userData.avatar_url}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: ${t.bg};
+            color: ${t.text};
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .profile-header {
+            text-align: center;
+            padding: 4rem 0;
+            position: relative;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 2rem;
+        }
+
+        .avatar {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 4px solid ${t.primary};
+            box-shadow: 0 0 60px ${t.primary}40;
+            transition: transform 0.3s;
+        }
+
+        .avatar:hover {
+            transform: scale(1.05);
+        }
+
+        .avatar-ring {
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            border: 2px dashed ${t.border};
+            animation: spin 20s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .profile-header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .username {
+            color: ${t.textMuted};
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .bio {
+            color: ${t.textMuted};
+            max-width: 500px;
+            margin: 0 auto 2rem;
+            font-size: 1.1rem;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            background: ${t.card};
+            color: ${t.text};
+            text-decoration: none;
+            border-radius: 12px;
+            border: 1px solid ${t.border};
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .social-links a:hover {
+            border-color: ${t.primary};
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px -10px ${t.primary}50;
+        }
+
+        .content {
+            background: ${t.card};
+            padding: 3rem;
+            border-radius: 24px;
+            border: 1px solid ${t.border};
+            backdrop-filter: blur(20px);
+        }
+
+        .content h1, .content h2, .content h3, .content h4 {
+            color: ${t.text};
+            margin: 2.5rem 0 1rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .content h1:first-child, .content h2:first-child { margin-top: 0; }
+        .content h1 { font-size: 2.25rem; }
+        .content h2 {
+            font-size: 1.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid ${t.border};
+        }
+        .content h3 { font-size: 1.35rem; }
+
+        .content p { margin-bottom: 1.25rem; }
+        .content a { color: ${t.link}; text-decoration: none; font-weight: 500; }
+        .content a:hover { text-decoration: underline; }
+
+        .content ul, .content ol { margin: 1.25rem 0; padding-left: 1.5rem; }
+        .content li { margin-bottom: 0.5rem; }
+        .content li::marker { color: ${t.primary}; }
+
+        .content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+        }
+
+        .content code {
+            background: ${t.bgSolid};
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.9em;
+            border: 1px solid ${t.border};
+        }
+
+        .content pre {
+            background: ${t.bgSolid};
+            padding: 1.5rem;
+            border-radius: 12px;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border: 1px solid ${t.border};
+        }
+
+        .content pre code {
+            background: none;
+            padding: 0;
+            border: none;
+        }
+
+        .content blockquote {
+            border-left: 4px solid ${t.primary};
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            background: ${t.bgSolid};
+            border-radius: 0 12px 12px 0;
+            color: ${t.textMuted};
+        }
+
+        .content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+        }
+
+        .content th, .content td {
+            padding: 1rem;
+            border: 1px solid ${t.border};
+            text-align: left;
+        }
+
+        .content th {
+            background: ${t.bgSolid};
+            font-weight: 600;
+        }
+
+        .content hr {
+            border: none;
+            border-top: 2px solid ${t.border};
+            margin: 3rem 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            color: ${t.textMuted};
+        }
+
+        footer a { color: ${t.link}; text-decoration: none; }
+
+        @media (max-width: 640px) {
+            .container { padding: 1rem; }
+            .profile-header { padding: 2rem 0; }
+            .profile-header h1 { font-size: 2rem; }
+            .avatar { width: 120px; height: 120px; }
+            .content { padding: 1.5rem; border-radius: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="profile-header">
+            <div class="avatar-wrapper">
+                <div class="avatar-ring"></div>
+                <img src="${userData.avatar_url}" alt="${userData.name || userData.login}" class="avatar">
+            </div>
+            <h1>${userData.name || userData.login}</h1>
+            <p class="username">@${userData.login}</p>
+            ${userData.bio ? `<p class="bio">${userData.bio}</p>` : ''}
+            <div class="social-links">
+                <a href="${userData.html_url}" target="_blank" rel="noopener">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    GitHub
+                </a>
+                ${userData.blog ? `<a href="${userData.blog.startsWith('http') ? userData.blog : 'https://' + userData.blog}" target="_blank" rel="noopener">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    Website
+                </a>` : ''}
+                ${userData.twitter_username ? `<a href="https://twitter.com/${userData.twitter_username}" target="_blank" rel="noopener">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    Twitter
+                </a>` : ''}
+                ${userData.location ? `<span style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.75rem 1.25rem;color:${t.textMuted}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    ${userData.location}
+                </span>` : ''}
+            </div>
+        </header>
+
+        <main class="content">${htmlContent}</main>
+
+        <footer>
+            <p>Generated with <a href="https://github.com/AlexanderGese/readme-to-portfolio" target="_blank">ReadMe2Portfolio</a></p>
+        </footer>
+    </div>
+</body>
+</html>`;
+        }
+
+        async function generatePortfolio() {
+            const input = document.getElementById('githubInput').value;
+            if (!input) {
+                setStatus('Please enter a GitHub username or profile URL', 'error');
+                return;
+            }
+
+            const username = extractUsername(input);
+            if (!username) {
+                setStatus('Invalid GitHub username or URL', 'error');
+                return;
+            }
+
+            setLoading(true);
+            setStatus('Fetching GitHub data...', 'loading');
+
+            try {
+                const { userData, readme } = await fetchGitHubData(username);
+                currentReadme = readme;
+                currentUsername = username;
+                currentUserData = userData;
+
+                setStatus(`Portfolio ready for ${userData.name || userData.login}!`, 'success');
+                document.getElementById('browserUrl').textContent = `${username}-portfolio.html`;
+
+                const previewSection = document.getElementById('previewSection');
+                previewSection.classList.add('active');
+                updateTheme();
+                previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } catch (error) {
+                setStatus(`Error: ${error.message}. Please check the username.`, 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function updateTheme() {
+            const theme = document.getElementById('themeSelect').value;
+            const html = generatePortfolioHTML(currentReadme, currentUserData, theme);
+            document.getElementById('previewFrame').srcdoc = html;
+        }
+
+        function downloadPortfolio() {
+            const theme = document.getElementById('themeSelect').value;
+            const html = generatePortfolioHTML(currentReadme, currentUserData, theme);
+            const blob = new Blob([html], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${currentUsername}-portfolio.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        document.getElementById('githubInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') generatePortfolio();
+        });
+    </script>
+</body>
+</html>
